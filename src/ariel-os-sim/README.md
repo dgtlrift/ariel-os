@@ -2,7 +2,7 @@
 
 The Ariel OS HAL for `sim-chip`: firmware as a host process inside the ariel-sim simulator (plan section 6.10 of ariel-sim). It plays the role `ariel-os-nrf` plays for nRF chips; `ariel-os-hal` dispatches to it under `cfg(context = "sim-chip")`.
 
-A firmware binary built for `-b sim` is meant to be started by the simulator (`sim-node`), not by hand. Started by hand, without `ARIEL_SIM_SOCKET`, it exits at once with a message saying so.
+A firmware binary built for `-b sim` is meant to be started by the simulator (`sim-node`), not by hand. Started by hand, without `ARISIM_SOCKET` (or the older `ARIEL_SIM_SOCKET`), it exits at once with a message saying so.
 
 ## Layout
 
@@ -11,7 +11,7 @@ It has the module layout every Ariel HAL has, with `ariel-os-hal`'s dummy HAL (`
 | Module | What it provides | Talks to the kernel with |
 | --- | --- | --- |
 | `peripherals` | `P0_00` to `P0_31`, `SPI0`, `I2C0`, `FLASH`, `UART0`, `UART1`: singletons from `embassy-hal-internal`'s `peripherals_definition!`, as other HALs define them, and an `OptionalPeripherals` holding one of each | – |
-| `init()` | connects to `ARIEL_SIM_SOCKET`, sends `hello`, takes `start` (identity, seed, storage range, boot time), returns `OptionalPeripherals` | `hello`, `start` |
+| `init()` | connects to `ARISIM_SOCKET` (else `ARIEL_SIM_SOCKET`), sends `hello`, takes `start` (identity, seed, storage range, boot time), returns `OptionalPeripherals` | `hello`, `start` |
 | `executor` | `Executor` with `run(init) -> !`: the lockstep loop. With the peripherals' one-time construction, the only `unsafe` (`__pender`, `raw::Executor::poll`) | `idle`, `advance` |
 | `time` | `embassy-time-driver` over the node's virtual clock, ticks at 1 MHz (D8): `now = floor(t_ns / 1000)`, an alarm at tick `k` is due at `k × 1000` ns. Timers are kept with `embassy-time-queue-utils` | – (`idle.next_wake`) |
 | `gpio` | `Input`, `IntEnabledInput` (with `wait_for_high`, `wait_for_low`, `wait_for_rising_edge`, …), `Output`. An input's level is the last edge the kernel gave; waiting registers a waker that an `advance` or `reply` carrying an edge wakes | `pin-config`, `pin-set`, edges |

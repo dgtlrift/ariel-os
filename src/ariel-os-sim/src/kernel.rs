@@ -25,9 +25,13 @@ use critical_section::Mutex;
 use socket2::{Domain, SockAddr, Socket, Type};
 
 /// Environment variable naming the kernel's socket.
-const SOCKET_ENV: &str = "ARIEL_SIM_SOCKET";
+const SOCKET_ENV: &str = "ARISIM_SOCKET";
 /// Environment variable holding the token the kernel gave this process.
-const TOKEN_ENV: &str = "ARIEL_SIM_TOKEN";
+const TOKEN_ENV: &str = "ARISIM_TOKEN";
+/// The names before the simulator became arisim, read when the new ones are unset, so a
+/// node still runs under a simulator that sets only those.
+const OLD_SOCKET_ENV: &str = "ARIEL_SIM_SOCKET";
+const OLD_TOKEN_ENV: &str = "ARIEL_SIM_TOKEN";
 
 /// Nanoseconds per time-driver tick (1 MHz, D8).
 pub(crate) const NS_PER_TICK: u64 = 1000;
@@ -101,19 +105,22 @@ pub(crate) fn with<R>(f: impl FnOnce(&mut Kernel) -> R) -> R {
 /// Connects to the kernel and takes the start message. Exits the process when not started
 /// by the simulator.
 pub(crate) fn connect() {
-    let Some(path) = std::env::var_os(SOCKET_ENV) else {
+    let Some(path) = std::env::var_os(SOCKET_ENV).or_else(|| std::env::var_os(OLD_SOCKET_ENV))
+    else {
         eprintln!(
-            "this is an ariel-sim firmware binary (board sim): it is started by the \
+            "this is an arisim firmware binary (board sim): it is started by the \
              simulator, which sets {SOCKET_ENV}"
         );
         std::process::exit(2);
     };
-    let token = std::env::var(TOKEN_ENV).unwrap_or_default();
+    let token = std::env::var(TOKEN_ENV)
+        .or_else(|_| std::env::var(OLD_TOKEN_ENV))
+        .unwrap_or_default();
     let sock = Socket::new(Domain::UNIX, Type::SEQPACKET, None)
-        .unwrap_or_else(|e| panic!("ariel-sim: socket: {e}"));
-    let addr = SockAddr::unix(&path).unwrap_or_else(|e| panic!("ariel-sim: socket path: {e}"));
+        .unwrap_or_else(|e| panic!("arisim: socket: {e}"));
+    let addr = SockAddr::unix(&path).unwrap_or_else(|e| panic!("arisim: socket path: {e}"));
     sock.connect(&addr)
-        .unwrap_or_else(|e| panic!("ariel-sim: connecting to {}: {e}", path.display()));
+        .unwrap_or_else(|e| panic!("arisim: connecting to {}: {e}", path.display()));
     let mut k = Kernel {
         sock,
         buf: Vec::with_capacity(crate::wire::MAX_MESSAGE),
