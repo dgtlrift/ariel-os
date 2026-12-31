@@ -1,8 +1,14 @@
 name: hax
 
-# on:
+# Disabled upstream for now, as the job always fails (45c5d172); the triggers were:
 #   pull_request:
 #   push:
+# Only by hand until then.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   hax:
