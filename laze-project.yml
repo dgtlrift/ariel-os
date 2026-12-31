@@ -461,7 +461,7 @@ contexts:
       - has_hwrng
     env:
       esp_wifi_heapsize_required: $(72*1024)
-      # A variable, so sim-hardware can clear it (ariel-sim, D40).
+      # A variable, so sim-hardware can clear it (arisim, D40).
       ESP_LINKALL: -Clink-arg=-Tlinkall.x
       RUSTFLAGS:
         # linkall first
@@ -597,7 +597,7 @@ contexts:
       - xtensa
     provides:
       # Provided, as esp32 and esp32s3 do: selecting it reached `doc-only`, which
-      # doesn't exist, so no ESP32-S2 build configured (ariel-sim, D40).
+      # doesn't exist, so no ESP32-S2 build configured (arisim, D40).
       - has_wifi_esp
       - sw/benchmark
     provides_unique: [c-function-abort]
@@ -686,7 +686,7 @@ contexts:
 
   - name: sim-chip
     help: |
-      A microcontroller simulated by ariel-sim (dgtlrift/ariel-sim): Ariel firmware as a
+      A microcontroller simulated by arisim (dgtlrift/arisim): Ariel firmware as a
       host process, its peripherals the simulator's device models, its time the
       simulation's. Binaries are started by the simulator, not by hand.
     parent: native-chip
@@ -1000,13 +1000,13 @@ contexts:
       CHIP_RAM_SIZE_BYTES: $(64 * 1024)
 
 modules:
-  # ariel-sim (dgtlrift/ariel-sim, D40): any board, built for the simulator by selecting
+  # arisim (dgtlrift/arisim, D40): any board, built for the simulator by selecting
   # this module (`laze build -b <board> -s sim-hardware`), from the board's own SBD file
   # and laze entry. The firmware runs as a host process on the sim HAL (`ariel-os-sim`):
   # its target is the host's, `--cfg sim_hardware` keeps the vendor HALs out, and the
   # board's own contexts stay as cfgs, so the sim HAL offers that chip's names.
   - name: sim-hardware
-    help: build this board for the ariel-sim simulator (D40)
+    help: build this board for the arisim simulator (D40)
     disables:
       # The architecture's target and linker settings (selected optionally by the
       # cortex-m* modules, so they can be disabled here).
@@ -1190,7 +1190,7 @@ modules:
       - esp32s2
       - esp32s3
     selects:
-      # Optional, so sim-hardware can disable it (ariel-sim, D40).
+      # Optional, so sim-hardware can disable it (arisim, D40).
       - ?xtensa-target
 
   - name: xtensa-target
@@ -1956,7 +1956,7 @@ modules:
     selects:
       - doc-only
 
-  # ariel-sim D60: the chip's own IEEE 802.15.4 radio as `ariel_os::hal::ieee802154`,
+  # arisim D60: the chip's own IEEE 802.15.4 radio as `ariel_os::hal::ieee802154`,
   # embassy-nrf's driver on an nRF52840, and the simulator's model of it on the `sim`
   # board and under sim-hardware.
   - name: ieee802154

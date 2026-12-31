@@ -1,8 +1,8 @@
 //! The chip's IEEE 802.15.4 radio: embassy-nrf's `radio::ieee802154` driver, with its
-//! interrupt bound here (ariel-sim D60).
+//! interrupt bound here (arisim D60).
 //!
 //! The same API is the sim HAL's `ieee802154`, so an app written against
-//! `ariel_os::hal::ieee802154` builds for an nRF52840 and for the ariel-sim simulator. On
+//! `ariel_os::hal::ieee802154` builds for an nRF52840 and for the arisim simulator. On
 //! the chip, BLE and this driver can't share the radio yet: that needs MPSL's timeslot
 //! API, which the simulator models and Ariel doesn't use.
 
@@ -103,7 +103,7 @@ impl<'d> Radio<'d> {
 
     /// Sends `packet` at once, without CCA: for an 802.15.4 ACK, which goes
     /// `aTurnaroundTime` after its frame whatever the channel (802.15.4-2020 section
-    /// 6.7.4.3). Not in embassy-nrf's API (ariel-sim D62-1c).
+    /// 6.7.4.3). Not in embassy-nrf's API (arisim D62-1c).
     ///
     /// From RXIDLE, where [`Radio::receive`] leaves the radio, the frame starts after the
     /// RX-to-TX turnaround (at most 40 µs, nRF52840 Product Specification section

@@ -1,4 +1,4 @@
-//! The chip this build stands in for (ariel-sim, D40): one `sim_chip` cfg from the build's
+//! The chip this build stands in for (arisim, D40): one `sim_chip` cfg from the build's
 //! `context` cfgs, so the HAL offers that chip's peripheral names. A board built with
 //! `sim-hardware` whose chip has no version here is `sim_chip = "unsupported"`, which
 //! stops the build with a message naming the chips that have one.

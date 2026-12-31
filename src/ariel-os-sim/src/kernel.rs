@@ -25,9 +25,13 @@ use critical_section::Mutex;
 use socket2::{Domain, SockAddr, Socket, Type};
 
 /// Environment variable naming the kernel's socket.
-const SOCKET_ENV: &str = "ARIEL_SIM_SOCKET";
+const SOCKET_ENV: &str = "ARISIM_SOCKET";
 /// Environment variable holding the token the kernel gave this process.
-const TOKEN_ENV: &str = "ARIEL_SIM_TOKEN";
+const TOKEN_ENV: &str = "ARISIM_TOKEN";
+/// The names before the simulator became arisim, read when the new ones are unset, so a
+/// node still runs under a simulator that sets only those.
+const OLD_SOCKET_ENV: &str = "ARIEL_SIM_SOCKET";
+const OLD_TOKEN_ENV: &str = "ARIEL_SIM_TOKEN";
 
 /// Nanoseconds per time-driver tick (1 MHz, D8).
 pub(crate) const NS_PER_TICK: u64 = 1000;
@@ -101,19 +105,22 @@ pub(crate) fn with<R>(f: impl FnOnce(&mut Kernel) -> R) -> R {
 /// Connects to the kernel and takes the start message. Exits the process when not started
 /// by the simulator.
 pub(crate) fn connect() {
-    let Some(path) = std::env::var_os(SOCKET_ENV) else {
+    let Some(path) = std::env::var_os(SOCKET_ENV).or_else(|| std::env::var_os(OLD_SOCKET_ENV))
+    else {
         eprintln!(
-            "this is an ariel-sim firmware binary (board sim): it is started by the \
+            "this is an arisim firmware binary (board sim): it is started by the \
              simulator, which sets {SOCKET_ENV}"
         );
         std::process::exit(2);
     };
-    let token = std::env::var(TOKEN_ENV).unwrap_or_default();
+    let token = std::env::var(TOKEN_ENV)
+        .or_else(|_| std::env::var(OLD_TOKEN_ENV))
+        .unwrap_or_default();
     let sock = Socket::new(Domain::UNIX, Type::SEQPACKET, None)
-        .unwrap_or_else(|e| panic!("ariel-sim: socket: {e}"));
-    let addr = SockAddr::unix(&path).unwrap_or_else(|e| panic!("ariel-sim: socket path: {e}"));
+        .unwrap_or_else(|e| panic!("arisim: socket: {e}"));
+    let addr = SockAddr::unix(&path).unwrap_or_else(|e| panic!("arisim: socket path: {e}"));
     sock.connect(&addr)
-        .unwrap_or_else(|e| panic!("ariel-sim: connecting to {}: {e}", path.display()));
+        .unwrap_or_else(|e| panic!("arisim: connecting to {}: {e}", path.display()));
     let mut k = Kernel {
         sock,
         buf: Vec::with_capacity(crate::wire::MAX_MESSAGE),
@@ -136,7 +143,7 @@ pub(crate) fn connect() {
         token,
     }));
     let KernelMessage::Start(start) = k.recv() else {
-        panic!("ariel-sim: expected start from the kernel");
+        panic!("arisim: expected start from the kernel");
     };
     k.start(&start);
     critical_section::with(|cs| *KERNEL.borrow_ref_mut(cs) = Some(k));
@@ -145,8 +152,8 @@ pub(crate) fn connect() {
 impl Kernel {
     fn start(&mut self, s: &Start) {
         let eui64 = <[u8; 8]>::try_from(s.eui64.as_slice())
-            .unwrap_or_else(|_| panic!("ariel-sim: start.eui64 is not 8 bytes"));
-        let range = |v: u64| u32::try_from(v).expect("ariel-sim: storage range above 4 GiB");
+            .unwrap_or_else(|_| panic!("arisim: start.eui64 is not 8 bytes"));
+        let range = |v: u64| u32::try_from(v).expect("arisim: storage range above 4 GiB");
         self.now = s.t;
         self.identity = Identity {
             node: s.node,
@@ -171,12 +178,12 @@ impl Kernel {
         // Everything the node printed belongs before this message (sim-node's console).
         let _ = std::io::stdout().flush();
         let _ = std::io::stderr().flush();
-        crate::wire::encode(msg, &mut self.buf).unwrap_or_else(|e| panic!("ariel-sim: {e}"));
+        crate::wire::encode(msg, &mut self.buf).unwrap_or_else(|e| panic!("arisim: {e}"));
         let sent = self
             .sock
             .send(&self.buf)
-            .unwrap_or_else(|e| panic!("ariel-sim: sending to the kernel: {e}"));
-        assert_eq!(sent, self.buf.len(), "ariel-sim: short send");
+            .unwrap_or_else(|e| panic!("arisim: sending to the kernel: {e}"));
+        assert_eq!(sent, self.buf.len(), "arisim: short send");
     }
 
     fn recv(&mut self) -> KernelMessage {
@@ -185,14 +192,14 @@ impl Kernel {
         self.buf.resize(crate::wire::MAX_MESSAGE + 1, 0);
         let n = (&self.sock)
             .read(&mut self.buf)
-            .unwrap_or_else(|e| panic!("ariel-sim: receiving from the kernel: {e}"));
+            .unwrap_or_else(|e| panic!("arisim: receiving from the kernel: {e}"));
         if n == 0 {
             // The kernel went away: nothing more will happen to this node.
             std::process::exit(1);
         }
         let packet = self.buf.get(..n).unwrap_or_default();
-        let msg = crate::wire::decode::<KernelMessage>(packet)
-            .unwrap_or_else(|e| panic!("ariel-sim: {e}"));
+        let msg =
+            crate::wire::decode::<KernelMessage>(packet).unwrap_or_else(|e| panic!("arisim: {e}"));
         if let KernelMessage::Shutdown(_) = msg {
             let _ = std::io::stdout().flush();
             std::process::exit(0);
@@ -209,7 +216,7 @@ impl Kernel {
     pub(crate) fn request(&mut self, msg: &NodeMessage) -> Reply {
         match self.try_request(msg) {
             Ok(reply) => reply,
-            Err(error) => panic!("ariel-sim: the kernel refused a request: {error}"),
+            Err(error) => panic!("arisim: the kernel refused a request: {error}"),
         }
     }
 
@@ -222,7 +229,7 @@ impl Kernel {
     pub(crate) fn try_request(&mut self, msg: &NodeMessage) -> Result<Reply, String> {
         self.send(msg);
         let KernelMessage::Reply(reply) = self.recv() else {
-            panic!("ariel-sim: expected a reply from the kernel");
+            panic!("arisim: expected a reply from the kernel");
         };
         self.now = self.now.max(reply.t);
         self.apply(&reply.edges);
@@ -244,7 +251,7 @@ impl Kernel {
             next_wake,
         }));
         let KernelMessage::Advance(advance) = self.recv() else {
-            panic!("ariel-sim: expected advance from the kernel");
+            panic!("arisim: expected advance from the kernel");
         };
         self.now = self.now.max(advance.t);
         self.apply(&advance.edges);

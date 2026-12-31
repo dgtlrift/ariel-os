@@ -1,5 +1,5 @@
 //! Items specific to `sim-chip`: Ariel OS firmware running as a host process inside the
-//! ariel-sim simulator ([dgtlrift/ariel-sim](https://github.com/dgtlrift/ariel-sim)).
+//! arisim simulator ([dgtlrift/arisim](https://github.com/dgtlrift/arisim)).
 //!
 //! The peripherals are the simulator's device models. Every bus operation, pin change and
 //! flash operation is a message to the simulator's kernel over a Unix socket, answered when
@@ -11,7 +11,7 @@
 
 mod executor;
 mod kernel;
-// A copy of ariel-sim's sim-node-wire crate (scripts/sync-wire.sh there); never edited.
+// A copy of arisim's sim-node-wire crate (scripts/sync-wire.sh there); never edited.
 #[cfg(feature = "time")]
 mod time;
 #[allow(
@@ -21,9 +21,9 @@ mod time;
     dead_code,
     unreachable_pub,
     unused_imports,
-    reason = "copied from ariel-sim, which lints it there"
+    reason = "copied from arisim, which lints it there"
 )]
-#[rustfmt::skip] // byte for byte ariel-sim's, formatted there
+#[rustfmt::skip] // byte for byte arisim's, formatted there
 mod wire;
 
 #[cfg(feature = "ble")]
@@ -105,8 +105,8 @@ macro_rules! sim_peripherals {
 // name, rather than on the first peripheral its board code names.
 #[cfg(sim_chip = "unsupported")]
 compile_error!(
-    "ariel-sim: this board's chip has no sim version yet (chips with one: nrf52840, esp32, \
-     esp32s2, esp32s3); see dgtlrift/ariel-sim docs/d40.md"
+    "arisim: this board's chip has no sim version yet (chips with one: nrf52840, esp32, \
+     esp32s2, esp32s3); see dgtlrift/arisim docs/d40.md"
 );
 
 // The chip's peripherals by their real names (D40): a board's SBD-generated code names
