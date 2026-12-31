@@ -5,7 +5,7 @@ edition.workspace = true
 rust-version.workspace = true
 repository.workspace = true
 license.workspace = true
-description = "Ariel OS HAL for sim-chip: firmware as a host process in the ariel-sim simulator"
+description = "Ariel OS HAL for sim-chip: firmware as a host process in the arisim simulator"
 
 [dependencies]
 # As on native: `debug::exit` and logging use the host process.
@@ -27,7 +27,7 @@ embedded-storage-async = { workspace = true, optional = true }
 rand_chacha = { version = "0.9.0", default-features = false, optional = true }
 rand_core = { workspace = true, optional = true }
 static_cell = { workspace = true }
-# The kernel-to-node messages (src/wire, a copy of ariel-sim's sim-node-wire): CBOR
+# The kernel-to-node messages (src/wire, a copy of arisim's sim-node-wire): CBOR
 # through serde (ciborium), byte strings native; base64url only in the types' JSON form.
 base64 = { version = "0.22", default-features = false, features = ["alloc"] }
 ciborium = { version = "0.2.2" }
@@ -53,7 +53,7 @@ time = []
 uart = ["dep:embedded-io-async", "ariel-os-embassy-common/uart"]
 ## Enables BLE: the simulator's controller over the chip's internal HCI line.
 ble = ["dep:bt-hci", "dep:embassy-sync", "uart", "ariel-os-embassy-common/ble"]
-## Enables the chip's 802.15.4 radio (the nRF52840's RADIO; ariel-sim D60).
+## Enables the chip's 802.15.4 radio (the nRF52840's RADIO; arisim D60).
 ieee802154 = []
 
 [lints]

@@ -1,6 +1,6 @@
-# The `sim` board: an nRF52840-like node simulated by ariel-sim (dgtlrift/ariel-sim),
+# The `sim` board: an nRF52840-like node simulated by arisim (dgtlrift/arisim),
 # on the `sim-chip` context. What SBD can't say yet (the SPI bus and its devices, the
-# devices on I2C0, the program flash) is in ariel-sim's sidecar, `sim.sim.yaml`.
+# devices on I2C0, the program flash) is in arisim's sidecar, `sim.sim.yaml`.
 version: 0.4.1
 targets:
   sim:

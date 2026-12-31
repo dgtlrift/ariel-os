@@ -80,7 +80,7 @@ external-interrupts = [
 ## Enables seeding the random number generator from hardware.
 hwrng = ["dep:ariel-os-random"]
 
-## Enables the chip's IEEE 802.15.4 radio, `ieee802154` (ariel-sim D60).
+## Enables the chip's IEEE 802.15.4 radio, `ieee802154` (arisim D60).
 ieee802154 = []
 
 ## Enables I2C support.

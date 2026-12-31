@@ -1,5 +1,5 @@
 //! The chip's own 802.15.4 radio: the nRF52840's `RADIO` in its IEEE 802.15.4 mode
-//! (ariel-sim D60, D63).
+//! (arisim D60, D63).
 //!
 //! The API is embassy-nrf's `radio::ieee802154`, method for method, so an app written
 //! against `ariel_os::hal::ieee802154` builds for the `sim` board and for a real nRF52840;
@@ -202,7 +202,7 @@ impl<'d> Radio<'d> {
         let dropper = OnDrop::new(|| Self::request(RadioOp::Stop, None, None));
         let e = Self::end().await;
         dropper.defuse();
-        assert_eq!(e.kind, RadioEventKind::Received, "ariel-sim: radio event");
+        assert_eq!(e.kind, RadioEventKind::Received, "arisim: radio event");
         let psdu = e.psdu.unwrap_or_default();
         let n = psdu.len().min(usize::from(Packet::CAPACITY));
         packet.copy_from_slice(psdu.get(..n).unwrap_or_default());
@@ -243,13 +243,13 @@ impl<'d> Radio<'d> {
         match e.kind {
             RadioEventKind::Sent => Ok(()),
             RadioEventKind::Busy => Err(Error::ChannelInUse),
-            RadioEventKind::Received => panic!("ariel-sim: a send ended as a reception"),
+            RadioEventKind::Received => panic!("arisim: a send ended as a reception"),
         }
     }
 
     /// Sends the given `packet` at once, without CCA: for an 802.15.4 ACK, which goes
     /// `aTurnaroundTime` after its frame whatever the channel (802.15.4-2020 section
-    /// 6.7.4.3). Not in embassy-nrf's API (ariel-sim D62-1c).
+    /// 6.7.4.3). Not in embassy-nrf's API (arisim D62-1c).
     ///
     /// From RXIDLE, where [`Radio::receive`] leaves the radio, the frame starts after
     /// the RX-to-TX turnaround (40 µs, nRF52840 Product Specification section
@@ -268,7 +268,7 @@ impl<'d> Radio<'d> {
         let dropper = OnDrop::new(|| Self::request(RadioOp::Stop, None, None));
         let e = Self::end().await;
         dropper.defuse();
-        assert_eq!(e.kind, RadioEventKind::Sent, "ariel-sim: radio event");
+        assert_eq!(e.kind, RadioEventKind::Sent, "arisim: radio event");
         Ok(())
     }
 }

@@ -143,7 +143,7 @@ pub(crate) fn connect() {
         token,
     }));
     let KernelMessage::Start(start) = k.recv() else {
-        panic!("ariel-sim: expected start from the kernel");
+        panic!("arisim: expected start from the kernel");
     };
     k.start(&start);
     critical_section::with(|cs| *KERNEL.borrow_ref_mut(cs) = Some(k));
@@ -152,8 +152,8 @@ pub(crate) fn connect() {
 impl Kernel {
     fn start(&mut self, s: &Start) {
         let eui64 = <[u8; 8]>::try_from(s.eui64.as_slice())
-            .unwrap_or_else(|_| panic!("ariel-sim: start.eui64 is not 8 bytes"));
-        let range = |v: u64| u32::try_from(v).expect("ariel-sim: storage range above 4 GiB");
+            .unwrap_or_else(|_| panic!("arisim: start.eui64 is not 8 bytes"));
+        let range = |v: u64| u32::try_from(v).expect("arisim: storage range above 4 GiB");
         self.now = s.t;
         self.identity = Identity {
             node: s.node,
@@ -178,12 +178,12 @@ impl Kernel {
         // Everything the node printed belongs before this message (sim-node's console).
         let _ = std::io::stdout().flush();
         let _ = std::io::stderr().flush();
-        crate::wire::encode(msg, &mut self.buf).unwrap_or_else(|e| panic!("ariel-sim: {e}"));
+        crate::wire::encode(msg, &mut self.buf).unwrap_or_else(|e| panic!("arisim: {e}"));
         let sent = self
             .sock
             .send(&self.buf)
-            .unwrap_or_else(|e| panic!("ariel-sim: sending to the kernel: {e}"));
-        assert_eq!(sent, self.buf.len(), "ariel-sim: short send");
+            .unwrap_or_else(|e| panic!("arisim: sending to the kernel: {e}"));
+        assert_eq!(sent, self.buf.len(), "arisim: short send");
     }
 
     fn recv(&mut self) -> KernelMessage {
@@ -192,14 +192,14 @@ impl Kernel {
         self.buf.resize(crate::wire::MAX_MESSAGE + 1, 0);
         let n = (&self.sock)
             .read(&mut self.buf)
-            .unwrap_or_else(|e| panic!("ariel-sim: receiving from the kernel: {e}"));
+            .unwrap_or_else(|e| panic!("arisim: receiving from the kernel: {e}"));
         if n == 0 {
             // The kernel went away: nothing more will happen to this node.
             std::process::exit(1);
         }
         let packet = self.buf.get(..n).unwrap_or_default();
-        let msg = crate::wire::decode::<KernelMessage>(packet)
-            .unwrap_or_else(|e| panic!("ariel-sim: {e}"));
+        let msg =
+            crate::wire::decode::<KernelMessage>(packet).unwrap_or_else(|e| panic!("arisim: {e}"));
         if let KernelMessage::Shutdown(_) = msg {
             let _ = std::io::stdout().flush();
             std::process::exit(0);
@@ -216,7 +216,7 @@ impl Kernel {
     pub(crate) fn request(&mut self, msg: &NodeMessage) -> Reply {
         match self.try_request(msg) {
             Ok(reply) => reply,
-            Err(error) => panic!("ariel-sim: the kernel refused a request: {error}"),
+            Err(error) => panic!("arisim: the kernel refused a request: {error}"),
         }
     }
 
@@ -229,7 +229,7 @@ impl Kernel {
     pub(crate) fn try_request(&mut self, msg: &NodeMessage) -> Result<Reply, String> {
         self.send(msg);
         let KernelMessage::Reply(reply) = self.recv() else {
-            panic!("ariel-sim: expected a reply from the kernel");
+            panic!("arisim: expected a reply from the kernel");
         };
         self.now = self.now.max(reply.t);
         self.apply(&reply.edges);
@@ -251,7 +251,7 @@ impl Kernel {
             next_wake,
         }));
         let KernelMessage::Advance(advance) = self.recv() else {
-            panic!("ariel-sim: expected advance from the kernel");
+            panic!("arisim: expected advance from the kernel");
         };
         self.now = self.now.max(advance.t);
         self.apply(&advance.edges);

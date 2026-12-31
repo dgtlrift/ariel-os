@@ -2,7 +2,7 @@
 //!
 //! `bt-hci`'s UART transport (H4) carries it, so `trouble-host` runs on it as on any other
 //! controller. The controller is the radio inside the chip, on the `sim` board (its
-//! nRF52840's, ariel-sim D63) as on the real chips (D40).
+//! nRF52840's, arisim D63) as on the real chips (D40).
 //!
 //! The controller's link layer, advertising and scanning on the fabric, is the
 //! simulator's model; this HAL only carries HCI to and from it.
@@ -81,6 +81,6 @@ pub fn build_controller(
 ) -> BleController {
     let (rx, tx) = INTERNAL_HCI;
     uart::open(tx, rx, HCI_RX_BUFFER, HCI_BAUD, 8, UartOpenParity::None, 1)
-        .unwrap_or_else(|e| panic!("ariel-sim: the chip has no BLE controller: {e:?}"));
+        .unwrap_or_else(|e| panic!("arisim: the chip has no BLE controller: {e:?}"));
     ExternalController::new(SerialTransport::new(HciRx(rx), HciTx(tx)))
 }
