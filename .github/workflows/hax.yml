@@ -4,6 +4,11 @@ name: hax
 #   pull_request:
 #   push:
 
+env:
+  # hax builds with its own pinned nightly cargo, which reads .cargo/config.toml's
+  # `include` (and so the workspace's [patch] entries) only with this set.
+  CARGO_UNSTABLE_CONFIG_INCLUDE: "true"
+
 jobs:
   hax:
     runs-on: "ubuntu-latest"
