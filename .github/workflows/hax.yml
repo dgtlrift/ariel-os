@@ -28,7 +28,8 @@ jobs:
         working-directory: ./src/ariel-os-runqueue
         run: |
           rm -f proofs/fstar/extraction/*.fst*
-          cargo hax into fstar
+          # hax's nightly is older than the workspace's rust-version.
+          cargo hax -C --ignore-rust-version \; into fstar
 
       - name: 🏃 Lax check `ariel-os-runqueue`
         working-directory: ./src/ariel-os-runqueue/proofs/fstar/extraction
