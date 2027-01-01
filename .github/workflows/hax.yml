@@ -1,8 +1,11 @@
 name: hax
 
-# on:
-#   pull_request:
-#   push:
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
 
 env:
   # hax builds with its own pinned nightly cargo, which reads .cargo/config.toml's
@@ -23,12 +26,15 @@ jobs:
         with:
           # Keep in step with the hax-lib version in src/ariel-os-runqueue/Cargo.toml.
           hax_reference: cargo-hax-v0.5.1
+          # The F* release hax 0.5.1 is built against.
+          fstar: v2025.10.06
 
       - name: 🏃 Extract `ariel-os-runqueue`
         working-directory: ./src/ariel-os-runqueue
         run: |
           rm -f proofs/fstar/extraction/*.fst*
-          cargo hax into fstar
+          # hax's nightly is older than the workspace's rust-version.
+          cargo hax -C --ignore-rust-version \; into fstar
 
       - name: 🏃 Lax check `ariel-os-runqueue`
         working-directory: ./src/ariel-os-runqueue/proofs/fstar/extraction
