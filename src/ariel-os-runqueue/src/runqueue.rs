@@ -138,6 +138,8 @@ impl<const N_QUEUES: usize, const N_THREADS: usize> RunQueue<{ N_QUEUES }, { N_T
     }
 
     /// Returns the next thread from the runqueue that fulfills the predicate.
+    // hax drops the `-> bool` of the `FnMut` bound, so F* can't type the body.
+    #[cfg_attr(hax, hax_lib::opaque)]
     pub fn get_next_filter<F: FnMut(&ThreadId) -> bool>(
         &self,
         mut predicate: F,
