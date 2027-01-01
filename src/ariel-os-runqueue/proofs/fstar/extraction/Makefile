@@ -89,6 +89,10 @@ define FINDLIBS
         path="$$1" ; \
         : "if there is a [proofs/fstar/extraction] subdirectory, then that s a F* library" ; \
         print_if_exists "$$path/proofs/fstar/extraction" ; \
+        : "hax-lib from crates.io ships [proof-libs] inside the crate" ; \
+        print_if_exists "$$path/proof-libs/fstar/core" ; \
+        print_if_exists "$$path/proof-libs/fstar/rust_primitives" ; \
+        print_if_exists "$$path/proof-libs/fstar/hax_lib" ; \
         : "Maybe the [proof-libs] directory of hax is around?" ; \
         MAYBE_PROOF_LIBS=$$(realpath -q "$$path/../proof-libs/fstar") ; \
         if [ $$? -eq 0 ]; then \
